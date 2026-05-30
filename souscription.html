@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GTB — Souscription assurance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bnp-green:#0D1B2A; --bnp-dark:#091520; --bnp-deeper:#050B14; --bnp-light:#F2F4F7;
+  --bnp-emerald:#D4AF37; --bnp-mint:#EAD9B5;
+  --white:#FFFFFF; --off:#F2F4F7; --gray50:#F8F9FA; --gray100:#E9ECEF; --gray200:#DEE2E6;
+  --gray300:#CED4DA; --gray400:#ADB5BD; --gray600:#6C757D; --gray800:#343A40; --black:#0D1B2A;
+  --gold:#D4AF37; --red:#E5373A; --green:#00C67A; --blue:#1A73E8; --purple:#7C3AED;
+  --sh-sm:0 2px 8px rgba(13,27,42,.06); --sh-md:0 8px 32px rgba(13,27,42,.10);
+  --sh-lg:0 24px 64px rgba(13,27,42,.14); --sh-xl:0 40px 100px rgba(13,27,42,.18);
+  --r-sm:6px; --r-md:12px; --r-lg:20px; --r-xl:32px; --r-full:9999px;
+  --ease:cubic-bezier(.25,.46,.45,.94); --bounce:cubic-bezier(.34,1.56,.64,1);
+  --sidebar-w:260px; --topbar-h:64px;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; font-size:16px; }
+body { font-family:'DM Sans',sans-serif; background:#F0F2F5; color:var(--gray800); overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--gray200); border-radius:99px; }
+::-webkit-scrollbar-thumb:hover { background:var(--bnp-mint); }
+
+.dash-layout { min-height:100vh; position:relative; }
+.sidebar-overlay { position:fixed; inset:0; background:rgba(5,11,20,.5); backdrop-filter:blur(2px); opacity:0; visibility:hidden; transition:opacity .3s var(--ease),visibility .3s var(--ease); z-index:150; }
+.sidebar-overlay.show { opacity:1; visibility:visible; }
+
+/* SIDEBAR */
+.sidebar { background:var(--bnp-deeper); position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-w); display:flex; flex-direction:column; z-index:200; overflow:hidden; transition:transform .35s var(--ease),width .35s var(--ease); }
+.sidebar::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 300px 300px at 50% -50px,rgba(212,175,55,.12),transparent),radial-gradient(ellipse 200px 200px at 100% 70%,rgba(0,198,122,.07),transparent); pointer-events:none; }
+.sidebar-logo { display:flex; align-items:center; gap:.65rem; padding:1.4rem 1.5rem; text-decoration:none; border-bottom:1px solid rgba(255,255,255,.05); position:relative; z-index:1; }
+.sidebar-logo-mark { width:38px; height:38px; background:linear-gradient(135deg,var(--bnp-emerald),#B8960C); border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:'Sora',sans-serif; font-weight:800; font-size:.78rem; color:white; flex-shrink:0; }
+.sidebar-logo-text { display:flex; flex-direction:column; line-height:1; }
+.sidebar-logo-text span:first-child { font-family:'Sora',sans-serif; font-weight:700; font-size:.88rem; color:white; }
+.sidebar-logo-text span:last-child { font-size:.6rem; color:rgba(255,255,255,.35); letter-spacing:.06em; text-transform:uppercase; margin-top:2px; }
+.sidebar-user { padding:1rem 1.5rem; border-bottom:1px solid rgba(255,255,255,.05); display:flex; align-items:center; gap:.75rem; position:relative; z-index:1; }
+.sidebar-avatar { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--bnp-green),var(--bnp-emerald)); display:flex; align-items:center; justify-content:center; font-family:'Sora',sans-serif; font-weight:700; font-size:.78rem; color:white; flex-shrink:0; border:2px solid rgba(212,175,55,.3); }
+.sidebar-user-info { flex:1; overflow:hidden; }
+.sidebar-user-name { font-size:.83rem; font-weight:600; color:white; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sidebar-user-plan { font-size:.62rem; color:var(--bnp-emerald); letter-spacing:.06em; text-transform:uppercase; font-weight:600; }
+.sidebar-nav { flex:1; padding:1rem 0; overflow-y:auto; position:relative; z-index:1; -webkit-overflow-scrolling:touch; }
+.sidebar-section-label { font-size:.58rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.2); padding:.6rem 1.5rem .3rem; }
+.sidebar-link { display:flex; align-items:center; gap:.75rem; padding:.65rem 1.5rem; margin:.1rem .75rem; border-radius:var(--r-md); text-decoration:none; color:rgba(255,255,255,.45); font-size:.83rem; font-weight:500; transition:all .22s var(--ease); position:relative; }
+.sidebar-link:hover { color:white; background:rgba(255,255,255,.07); }
+.sidebar-link.active { color:white; background:rgba(212,175,55,.15); border:1px solid rgba(212,175,55,.2); }
+.sidebar-link.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:60%; background:var(--bnp-emerald); border-radius:0 3px 3px 0; }
+.sidebar-icon { width:20px; height:20px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; opacity:.7; transition:opacity .2s; }
+.sidebar-link:hover .sidebar-icon, .sidebar-link.active .sidebar-icon { opacity:1; }
+.sidebar-badge { margin-left:auto; background:var(--bnp-emerald); color:var(--bnp-dark); font-size:.58rem; font-weight:700; padding:.2rem .5rem; border-radius:var(--r-full); }
+.sidebar-footer { padding:1rem 1.5rem; border-top:1px solid rgba(255,255,255,.05); position:relative; z-index:1; }
+.sidebar-footer-link { display:flex; align-items:center; gap:.65rem; font-size:.8rem; color:rgba(255,255,255,.35); text-decoration:none; padding:.5rem 0; transition:color .2s; }
+.sidebar-footer-link:hover { color:rgba(255,255,255,.7); }
+
+/* TOPBAR */
+.topbar { position:fixed; top:0; left:var(--sidebar-w); right:0; height:var(--topbar-h); background:rgba(240,242,245,.92); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-bottom:1px solid rgba(0,0,0,.06); display:flex; align-items:center; justify-content:space-between; padding:0 2rem; z-index:100; gap:1rem; transition:left .35s var(--ease); }
+.topbar-left { display:flex; align-items:center; gap:1rem; min-width:0; }
+.topbar-page-title { font-family:'Sora',sans-serif; font-weight:700; font-size:1rem; color:var(--bnp-dark); white-space:nowrap; }
+.topbar-breadcrumb { font-size:.75rem; color:var(--gray400); white-space:nowrap; }
+.topbar-breadcrumb a { color:var(--gray400); text-decoration:none; transition:color .2s; }
+.topbar-breadcrumb a:hover { color:var(--bnp-emerald); }
+.topbar-right { display:flex; align-items:center; gap:.75rem; flex-shrink:0; margin-left:auto; }
+.topbar-btn { width:38px; height:38px; border-radius:var(--r-md); background:white; border:1.5px solid var(--gray100); display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; font-size:1rem; transition:all .2s; text-decoration:none; color:var(--gray600); flex-shrink:0; }
+.topbar-btn:hover { border-color:var(--bnp-emerald); color:var(--bnp-emerald); }
+.topbar-notif-dot { position:absolute; top:6px; right:6px; width:7px; height:7px; border-radius:50%; background:var(--red); border:2px solid var(--off); }
+.topbar-user { display:flex; align-items:center; gap:.6rem; background:white; border:1.5px solid var(--gray100); border-radius:var(--r-full); padding:.35rem .9rem .35rem .35rem; cursor:pointer; transition:all .2s; }
+.topbar-user:hover { border-color:var(--bnp-emerald); }
+.topbar-user-av { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--bnp-green),var(--bnp-emerald)); display:flex; align-items:center; justify-content:center; font-family:'Sora',sans-serif; font-weight:700; font-size:.65rem; color:white; flex-shrink:0; }
+.topbar-user-name { font-size:.78rem; font-weight:600; color:var(--gray800); }
+
+/* MAIN */
+.dash-main { margin-left:var(--sidebar-w); margin-top:var(--topbar-h); padding:2rem; min-height:calc(100vh - var(--topbar-h)); transition:margin-left .35s var(--ease); }
+
+/* PAGE HEADER */
+.page-header { margin-bottom:1.75rem; }
+.page-title { font-family:'DM Serif Display',serif; font-size:clamp(1.6rem,3vw,2.3rem); color:var(--bnp-dark); line-height:1.1; letter-spacing:-.02em; }
+.page-title em { font-style:italic; color:var(--bnp-emerald); }
+.page-sub { font-size:.9rem; color:var(--gray600); margin-top:.4rem; line-height:1.5; max-width:560px; }
+
+/* CARD */
+.card { background:white; border:1px solid var(--gray100); border-radius:var(--r-lg); box-shadow:var(--sh-sm); }
+.card-pad { padding:1.5rem; }
+
+/* BUTTONS */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; font-family:'DM Sans',sans-serif; font-weight:600; font-size:.82rem; border:none; cursor:pointer; text-decoration:none; border-radius:var(--r-full); padding:.65rem 1.5rem; transition:all .25s var(--ease); white-space:nowrap; }
+.btn-primary { background:linear-gradient(135deg,var(--bnp-emerald),#B8960C); color:white; box-shadow:0 4px 14px rgba(212,175,55,.3); }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 22px rgba(212,175,55,.4); }
+.btn-dark { background:var(--bnp-dark); color:white; }
+.btn-dark:hover { background:var(--bnp-deeper); transform:translateY(-1px); }
+.btn-outline { background:transparent; color:var(--bnp-dark); border:1.5px solid var(--gray200); }
+.btn-outline:hover { border-color:var(--bnp-emerald); color:var(--bnp-emerald); }
+.btn-ghost { background:transparent; color:var(--gray600); }
+.btn-ghost:hover { color:var(--bnp-dark); background:var(--bnp-light); }
+.btn-sm { padding:.4rem 1rem; font-size:.75rem; }
+
+.badge { display:inline-flex; align-items:center; gap:.3rem; font-size:.68rem; font-weight:600; letter-spacing:.04em; padding:.22rem .7rem; border-radius:var(--r-full); }
+.badge-gold { background:rgba(212,175,55,.12); color:var(--gold); }
+.badge-green { background:rgba(0,198,122,.12); color:var(--green); }
+.badge-blue { background:rgba(26,115,232,.12); color:var(--blue); }
+.badge-purple { background:rgba(124,58,237,.12); color:var(--purple); }
+.badge-gray { background:var(--gray100); color:var(--gray600); }
+
+/* TOAST */
+.toast-container { position:fixed; bottom:1.5rem; right:1.5rem; z-index:2000; display:flex; flex-direction:column; gap:.6rem; }
+.toast { background:white; border-radius:var(--r-lg); box-shadow:var(--sh-lg); padding:.9rem 1.2rem; display:flex; align-items:center; gap:.75rem; font-size:.83rem; font-weight:500; color:var(--gray800); border-left:3px solid var(--bnp-emerald); transform:translateX(120%); opacity:0; transition:all .4s var(--bounce); min-width:260px; max-width:340px; }
+.toast.show { transform:translateX(0); opacity:1; }
+.toast.success { border-left-color:var(--green); }
+.toast.error { border-left-color:var(--red); }
+.toast.info { border-left-color:var(--blue); }
+.toast-icon { font-size:1.2rem; flex-shrink:0; }
+
+.sidebar-toggle { display:none; cursor:pointer; width:38px; height:38px; border-radius:var(--r-md); background:white; border:1.5px solid var(--gray100); align-items:center; justify-content:center; font-size:1.1rem; color:var(--gray600); transition:all .2s; flex-shrink:0; }
+.sidebar-toggle:hover { border-color:var(--bnp-emerald); color:var(--bnp-emerald); }
+
+@keyframes fadeInUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+@keyframes scaleIn { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
+.anim-up { animation:fadeInUp .5s var(--ease) both; }
+.d1{animation-delay:.05s;}.d2{animation-delay:.10s;}.d3{animation-delay:.15s;}.d4{animation-delay:.20s;}.d5{animation-delay:.25s;}.d6{animation-delay:.30s;}
+
+/* ═══════════════════════════════════════════════
+   SOUSCRIPTION — spécifique
+═══════════════════════════════════════════════ */
+/* Filter chips */
+.filter-bar { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin-bottom:1.75rem; }
+.filter-chip { display:inline-flex; align-items:center; padding:.55rem 1.1rem; border-radius:var(--r-full); font-size:.8rem; font-weight:600; cursor:pointer; background:white; border:1.5px solid var(--gray100); color:var(--gray600); transition:all .2s var(--ease); }
+.filter-chip:hover { border-color:var(--bnp-emerald); color:var(--bnp-dark); }
+.filter-chip.active { background:var(--bnp-dark); border-color:var(--bnp-dark); color:white; }
+
+/* Grid produits */
+.cat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:1.25rem; }
+
+/* Product card */
+.prod-card { background:white; border:1.5px solid var(--gray100); border-radius:var(--r-lg); padding:1.6rem; transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s; position:relative; overflow:hidden; display:flex; flex-direction:column; }
+.prod-card:hover { transform:translateY(-4px); box-shadow:var(--sh-md); border-color:var(--bnp-emerald); }
+.prod-card.hidden { display:none; }
+.prod-card.popular { border-color:var(--bnp-emerald); }
+.prod-popular-tag { position:absolute; top:1rem; right:1rem; }
+.prod-ico-wrap { width:60px; height:60px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; font-size:1.8rem; margin-bottom:1.1rem; }
+.prod-ico-wrap.auto { background:rgba(26,115,232,.1); }
+.prod-ico-wrap.home { background:rgba(0,198,122,.1); }
+.prod-ico-wrap.health { background:rgba(229,55,58,.08); }
+.prod-ico-wrap.life { background:rgba(212,175,55,.12); }
+.prod-ico-wrap.travel { background:rgba(124,58,237,.1); }
+.prod-ico-wrap.pet { background:rgba(255,138,101,.12); }
+.prod-name { font-family:'Sora',sans-serif; font-weight:700; font-size:1.1rem; color:var(--bnp-dark); margin-bottom:.3rem; }
+.prod-tagline { font-size:.82rem; color:var(--gray600); margin-bottom:1.1rem; line-height:1.5; }
+.prod-price-wrap { display:flex; align-items:baseline; gap:.4rem; margin-bottom:1.2rem; }
+.prod-price-from { font-size:.7rem; color:var(--gray400); font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+.prod-price { font-family:'Sora',sans-serif; font-weight:800; font-size:1.6rem; color:var(--bnp-dark); }
+.prod-price-unit { font-size:.78rem; color:var(--gray600); font-weight:500; }
+.prod-features { list-style:none; padding:0; margin:0 0 1.4rem; flex:1; }
+.prod-features li { display:flex; align-items:center; gap:.5rem; font-size:.8rem; color:var(--gray800); padding:.25rem 0; }
+.prod-features li::before { content:'✓'; color:var(--green); font-weight:700; flex-shrink:0; }
+.prod-cta { width:100%; }
+
+/* Modal */
+.modal-overlay { position:fixed; inset:0; background:rgba(5,11,20,.6); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); opacity:0; visibility:hidden; transition:all .3s var(--ease); z-index:300; }
+.modal-overlay.open { opacity:1; visibility:visible; }
+.modal { position:fixed; top:50%; left:50%; transform:translate(-50%,-48%) scale(.96); width:520px; max-width:94vw; max-height:90vh; background:white; border-radius:var(--r-xl); box-shadow:var(--sh-xl); z-index:301; opacity:0; visibility:hidden; transition:all .35s var(--bounce); display:flex; flex-direction:column; overflow:hidden; }
+.modal.open { transform:translate(-50%,-50%) scale(1); opacity:1; visibility:visible; }
+.modal-head { padding:1.5rem; border-bottom:1px solid var(--gray100); display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.modal-head-info { display:flex; align-items:center; gap:.85rem; min-width:0; }
+.modal-head-ico { width:44px; height:44px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; font-size:1.35rem; flex-shrink:0; }
+.modal-head-title { font-family:'Sora',sans-serif; font-weight:700; font-size:1rem; color:var(--bnp-dark); }
+.modal-head-sub { font-size:.75rem; color:var(--gray400); margin-top:.15rem; }
+.modal-close { width:34px; height:34px; border-radius:var(--r-md); background:var(--gray50); border:1px solid var(--gray100); cursor:pointer; font-size:1rem; color:var(--gray600); display:flex; align-items:center; justify-content:center; transition:all .2s; flex-shrink:0; }
+.modal-close:hover { background:var(--gray100); color:var(--gray800); }
+
+/* Stepper */
+.stepper { display:flex; align-items:center; gap:.4rem; padding:1.25rem 1.5rem .75rem; }
+.step-pill { flex:1; height:5px; border-radius:99px; background:var(--gray100); transition:background .35s var(--ease); }
+.step-pill.done, .step-pill.active { background:var(--bnp-emerald); }
+
+.modal-body { padding:.5rem 1.5rem 1.5rem; overflow-y:auto; flex:1; }
+.step { display:none; animation:scaleIn .35s var(--ease); }
+.step.active { display:block; }
+.step-label { font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--bnp-emerald); margin-bottom:.5rem; }
+.step-title { font-family:'Sora',sans-serif; font-weight:700; font-size:1.1rem; color:var(--bnp-dark); margin-bottom:1.25rem; }
+
+/* Form fields */
+.form-group { margin-bottom:1rem; }
+.form-label { display:block; font-size:.75rem; font-weight:600; color:var(--gray800); margin-bottom:.4rem; }
+.form-input { width:100%; padding:.65rem .9rem; font-family:'DM Sans',sans-serif; font-size:.85rem; color:var(--gray800); background:var(--gray50); border:1.5px solid var(--gray100); border-radius:var(--r-md); outline:none; transition:all .2s; }
+.form-input:focus { border-color:var(--bnp-emerald); background:white; box-shadow:0 0 0 3px rgba(212,175,55,.1); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:.85rem; }
+
+/* Option cards (radio visuels) */
+.opt-grid { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-bottom:1rem; }
+.opt-card { padding:1rem; border:1.5px solid var(--gray100); border-radius:var(--r-md); cursor:pointer; transition:all .2s var(--ease); display:flex; gap:.7rem; align-items:flex-start; background:var(--gray50); }
+.opt-card:hover { border-color:var(--bnp-emerald); background:white; }
+.opt-card.selected { border-color:var(--bnp-emerald); background:rgba(212,175,55,.05); box-shadow:0 0 0 3px rgba(212,175,55,.08); }
+.opt-radio { width:18px; height:18px; border:2px solid var(--gray300); border-radius:50%; flex-shrink:0; margin-top:2px; position:relative; transition:all .2s; }
+.opt-card.selected .opt-radio { border-color:var(--bnp-emerald); }
+.opt-card.selected .opt-radio::after { content:''; position:absolute; inset:3px; border-radius:50%; background:var(--bnp-emerald); }
+.opt-info { flex:1; min-width:0; }
+.opt-name { font-weight:600; font-size:.84rem; color:var(--bnp-dark); }
+.opt-desc { font-size:.72rem; color:var(--gray600); margin-top:.2rem; }
+.opt-price { font-family:'Sora',sans-serif; font-weight:700; font-size:.82rem; color:var(--bnp-emerald); margin-top:.4rem; }
+
+/* Récap */
+.recap { background:var(--gray50); border:1px solid var(--gray100); border-radius:var(--r-md); padding:1.1rem 1.25rem; margin-bottom:1.1rem; }
+.recap-row { display:flex; justify-content:space-between; align-items:center; padding:.4rem 0; font-size:.82rem; }
+.recap-row:not(:last-child) { border-bottom:1px solid var(--gray100); }
+.recap-label { color:var(--gray600); }
+.recap-val { font-weight:600; color:var(--bnp-dark); }
+.recap-total { padding-top:.7rem; margin-top:.4rem; border-top:2px solid var(--gray200); }
+.recap-total .recap-val { font-family:'Sora',sans-serif; font-weight:800; font-size:1.15rem; color:var(--bnp-emerald); }
+
+.modal-foot { padding:1.1rem 1.5rem; border-top:1px solid var(--gray100); display:flex; gap:.65rem; }
+.modal-foot .btn { flex:1; }
+
+/* Confirmation */
+.confirm { text-align:center; padding:1rem 0; }
+.confirm-ico { width:72px; height:72px; border-radius:50%; background:rgba(0,198,122,.1); display:flex; align-items:center; justify-content:center; font-size:2.3rem; margin:0 auto 1.2rem; animation:scaleIn .5s var(--bounce); }
+.confirm-title { font-family:'Sora',sans-serif; font-weight:700; font-size:1.15rem; color:var(--bnp-dark); margin-bottom:.5rem; }
+.confirm-text { font-size:.85rem; color:var(--gray600); line-height:1.55; max-width:380px; margin:0 auto; }
+
+/* RESPONSIVE */
+@media (max-width:1024px){ :root{ --sidebar-w:220px; } }
+@media (max-width:768px){
+  .sidebar{ transform:translateX(-100%); width:270px; } .sidebar.open{ transform:translateX(0); }
+  .topbar{ left:0; padding:0 1rem; } .dash-main{ margin-left:0; padding:1.2rem; }
+  .sidebar-toggle{ display:flex; } .topbar-user-name{ display:none; }
+  .topbar-page-title{ font-size:.92rem; }
+  .form-row, .opt-grid{ grid-template-columns:1fr; }
+}
+@media (max-width:560px){
+  .cat-grid{ grid-template-columns:1fr; }
+}
+@media (max-width:420px){
+  .dash-main{ padding:1rem .8rem; } .topbar-breadcrumb{ display:none; }
+  .modal{ max-height:94vh; border-radius:var(--r-lg); }
+  .modal-head, .stepper, .modal-body, .modal-foot{ padding-left:1.1rem; padding-right:1.1rem; }
+  .toast-container{ left:1rem; right:1rem; bottom:1rem; } .toast{ min-width:0; max-width:none; }
+}
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+</style>
+</head>
+<body>
+
+<div class="dash-layout">
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <a href="../index.html" class="sidebar-logo">
+    <div class="sidebar-logo-mark">GTB</div>
+    <div class="sidebar-logo-text"><span>Global Trust Bank</span><span>Espace client</span></div>
+  </a>
+  <div class="sidebar-user">
+    <div class="sidebar-avatar">AM</div>
+    <div class="sidebar-user-info">
+      <div class="sidebar-user-name">Alexandre Martin</div>
+      <div class="sidebar-user-plan">✦ Premium</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Principal</div>
+    <a href="../index.html" class="sidebar-link"><span class="sidebar-icon">⌂</span> Tableau de bord</a>
+    <a href="../comptes/index.html" class="sidebar-link"><span class="sidebar-icon">⊞</span> Mes Comptes</a>
+    <a href="../cartes/index.html" class="sidebar-link"><span class="sidebar-icon">▣</span> Cartes</a>
+    <a href="../virement/index.html" class="sidebar-link"><span class="sidebar-icon">⇄</span> Virements <span class="sidebar-badge">2</span></a>
+    <div class="sidebar-section-label">Épargne &amp; Invest.</div>
+    <a href="../investissements/index.html" class="sidebar-link"><span class="sidebar-icon">◈</span> Investissements</a>
+    <a href="../credits/index.html" class="sidebar-link"><span class="sidebar-icon">◎</span> Crédits</a>
+    <a href="index.html" class="sidebar-link active"><span class="sidebar-icon">◉</span> Assurances</a>
+    <div class="sidebar-section-label">Autres</div>
+    <a href="../avantages/index.html" class="sidebar-link"><span class="sidebar-icon">✦</span> Avantages</a>
+    <a href="../parametres/index.html" class="sidebar-link"><span class="sidebar-icon">⚙</span> Paramètres</a>
+  </nav>
+  <div class="sidebar-footer">
+    <a href="#" class="sidebar-footer-link"><span>🔒</span> Déconnexion sécurisée</a>
+    <a href="#" class="sidebar-footer-link"><span>❓</span> Aide &amp; Support</a>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Ouvrir le menu">☰</button>
+    <div>
+      <div class="topbar-page-title">Souscription</div>
+      <div class="topbar-breadcrumb"><a href="../index.html">Tableau de bord</a> · <a href="index.html">Assurances</a> · Souscription</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button class="topbar-btn" title="Notifications" aria-label="Notifications">🔔 <span class="topbar-notif-dot"></span></button>
+    <button class="topbar-btn" title="Messages" aria-label="Messages">✉</button>
+    <div class="topbar-user">
+      <div class="topbar-user-av">AM</div>
+      <span class="topbar-user-name">Alexandre</span>
+      <span style="color:var(--gray400);font-size:.7rem">▾</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="dash-main">
+
+  <div class="page-header anim-up">
+    <h1 class="page-title">Souscrivez une <em>assurance</em></h1>
+    <p class="page-sub">Choisissez la couverture qui vous correspond. Bénéficiez des tarifs préférentiels Premium et d'un accompagnement dédié.</p>
+  </div>
+
+  <!-- FILTRES -->
+  <div class="filter-bar anim-up d1">
+    <button class="filter-chip active" data-filter="all">Toutes</button>
+    <button class="filter-chip" data-filter="auto">Automobile</button>
+    <button class="filter-chip" data-filter="home">Habitation</button>
+    <button class="filter-chip" data-filter="health">Santé</button>
+    <button class="filter-chip" data-filter="life">Vie</button>
+    <button class="filter-chip" data-filter="travel">Voyage</button>
+    <button class="filter-chip" data-filter="pet">Animaux</button>
+  </div>
+
+  <!-- CATALOGUE -->
+  <div class="cat-grid" id="catGrid">
+
+    <article class="prod-card anim-up d1" data-type="auto" data-name="Assurance Auto" data-ico="🚗" data-iconcls="auto" data-base="32">
+      <div class="prod-ico-wrap auto">🚗</div>
+      <div class="prod-name">Assurance Auto</div>
+      <div class="prod-tagline">Du tiers au tous risques, conduisez en toute sérénité.</div>
+      <div class="prod-price-wrap">
+        <span class="prod-price-from">à partir de</span>
+        <span class="prod-price">32 €</span>
+        <span class="prod-price-unit">/ mois</span>
+      </div>
+      <ul class="prod-features">
+        <li>Responsabilité civile</li>
+        <li>Vol, incendie, bris de glace</li>
+        <li>Assistance 0 km 24/7</li>
+      </ul>
+      <button class="btn btn-primary prod-cta" data-subscribe>Souscrire</button>
+    </article>
+
+    <article class="prod-card popular anim-up d2" data-type="home" data-name="Assurance Habitation" data-ico="🏠" data-iconcls="home" data-base="22">
+      <div class="prod-popular-tag"><span class="badge badge-gold">✦ Populaire</span></div>
+      <div class="prod-ico-wrap home">🏠</div>
+      <div class="prod-name">Assurance Habitation</div>
+      <div class="prod-tagline">Protégez votre logement et vos biens contre tous les imprévus.</div>
+      <div class="prod-price-wrap">
+        <span class="prod-price-from">à partir de</span>
+        <span class="prod-price">22 €</span>
+        <span class="prod-price-unit">/ mois</span>
+      </div>
+      <ul class="prod-features">
+        <li>Incendie, dégâts des eaux</li>
+        <li>Vol et vandalisme</li>
+        <li>Responsabilité civile vie privée</li>
+      </ul>
+      <button class="btn btn-primary prod-cta" data-subscribe>Souscrire</button>
+    </article>
+
+    <article class="prod-card anim-up d3" data-type="health" data-name="Complémentaire Santé" data-ico="⚕️" data-iconcls="health" data-base="48">
+      <div class="prod-ico-wrap health">⚕️</div>
+      <div class="prod-name">Complémentaire Santé</div>
+      <div class="prod-tagline">Remboursements optimisés et confort hospitalier inclus.</div>
+      <div class="prod-price-wrap">
+        <span class="prod-price-from">à partir de</span>
+        <span class="prod-price">48 €</span>
+        <span class="prod-price-unit">/ mois</span>
+      </div>
+      <ul class="prod-features">
+        <li>Remboursement jusqu'à 300%</li>
+        <li>Optique, dentaire, hospitalisation</li>
+        <li>Téléconsultation incluse</li>
+      </ul>
+      <button class="btn btn-primary prod-cta" data-subscribe>Souscrire</button>
+    </article>
+
+    <article class="prod-card anim-up d4" data-type="life" data-name="Assurance Vie" data-ico="🛡️" data-iconcls="life" data-base="50">
+      <div class="prod-ico-wrap life">🛡️</div>
+      <div class="prod-name">Assurance Vie</div>
+      <div class="prod-tagline">Constituez et transmettez un capital avec une fiscalité avantageuse.</div>
+      <div class="prod-price-wrap">
+        <span class="prod-price-from">versement libre dès</span>
+        <span class="prod-price">50 €</span>
+        <span class="prod-price-unit">/ mois</span>
+      </div>
+      <ul class="prod-features">
+        <li>Rendement jusqu'à 3,5% / an</li>
+        <li>Capital garanti, fonds €</li>
+        <li>Désignation de bénéficiaires</li>
+      </ul>
+      <button class="btn btn-primary prod-cta" data-subscribe>Souscrire</button>
+    </article>
+
+    <article class="prod-card anim-up d5" data-type="travel" data-name="Assurance Voyage" data-ico="✈️" data-iconcls="travel" data-base="9">
+      <div class="prod-ico-wrap travel">✈️</div>
+      <div class="prod-name">Assurance Voyage</div>
+      <div class="prod-tagline">Annulation, bagages, rapatriement — partez l'esprit léger.</div>
+      <div class="prod-price-wrap">
+        <span class="prod-price-from">à partir de</span>
+        <span class="prod-price">9 €</span>
+        <span class="prod-price-unit">/ séjour</span>
+      </div>
+      <ul class="prod-features">
+        <li>Frais médicaux jusqu'à 1M €</li>
+        <li>Annulation et interruption</li>
+        <li>Rapatriement 24/7</li>
+      </ul>
+      <button class="btn btn-primary prod-cta" data-subscribe>Souscrire</button>
+    </article>
+
+    <article class="prod-card anim-up d6" data-type="pet" data-name="Assurance Animaux" data-ico="🐾" data-iconcls="pet" data-base="14">
+      <div class="prod-ico-wrap pet">🐾</div>
+      <div class="prod-name">Assurance Animaux</div>
+      <div class="prod-tagline">Soins vétérinaires remboursés pour votre compagnon.</div>
+      <div class="prod-price-wrap">
+        <span class="prod-price-from">à partir de</span>
+        <span class="prod-price">14 €</span>
+        <span class="prod-price-unit">/ mois</span>
+      </div>
+      <ul class="prod-features">
+        <li>Maladie et accident</li>
+        <li>Chirurgie, hospitalisation</li>
+        <li>Forfait prévention annuel</li>
+      </ul>
+      <button class="btn btn-primary prod-cta" data-subscribe>Souscrire</button>
+    </article>
+
+  </div>
+
+</main>
+</div>
+
+<!-- MODAL DE SOUSCRIPTION -->
+<div class="modal-overlay" id="modalOverlay"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-head">
+    <div class="modal-head-info">
+      <div class="modal-head-ico" id="modalIco">🏠</div>
+      <div>
+        <div class="modal-head-title" id="modalTitle">Souscription</div>
+        <div class="modal-head-sub" id="modalSub">Étape 1 sur 3 · Vos besoins</div>
+      </div>
+    </div>
+    <button class="modal-close" id="modalClose" aria-label="Fermer">✕</button>
+  </div>
+
+  <div class="stepper">
+    <div class="step-pill active" data-pill="1"></div>
+    <div class="step-pill" data-pill="2"></div>
+    <div class="step-pill" data-pill="3"></div>
+  </div>
+
+  <div class="modal-body">
+
+    <!-- ÉTAPE 1 : choix de couverture -->
+    <div class="step active" data-step="1">
+      <div class="step-label">Étape 1 / 3</div>
+      <div class="step-title">Choisissez votre niveau de couverture</div>
+
+      <div class="opt-grid">
+        <div class="opt-card selected" data-coverage="essential" data-mult="1" data-label="Essentielle">
+          <div class="opt-radio"></div>
+          <div class="opt-info">
+            <div class="opt-name">Essentielle</div>
+            <div class="opt-desc">Couverture de base, garanties incontournables</div>
+            <div class="opt-price">Tarif de base</div>
+          </div>
+        </div>
+        <div class="opt-card" data-coverage="confort" data-mult="1.4" data-label="Confort">
+          <div class="opt-radio"></div>
+          <div class="opt-info">
+            <div class="opt-name">Confort</div>
+            <div class="opt-desc">Garanties étendues + assistance</div>
+            <div class="opt-price">+40%</div>
+          </div>
+        </div>
+        <div class="opt-card" data-coverage="premium" data-mult="1.8" data-label="Premium">
+          <div class="opt-radio"></div>
+          <div class="opt-info">
+            <div class="opt-name">Premium</div>
+            <div class="opt-desc">Couverture maximale, plafonds élevés</div>
+            <div class="opt-price">+80%</div>
+          </div>
+        </div>
+        <div class="opt-card" data-coverage="excellence" data-mult="2.4" data-label="Excellence">
+          <div class="opt-radio"></div>
+          <div class="opt-info">
+            <div class="opt-name">Excellence</div>
+            <div class="opt-desc">Garanties illimitées, conciergerie</div>
+            <div class="opt-price">+140%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 2 : informations -->
+    <div class="step" data-step="2">
+      <div class="step-label">Étape 2 / 3</div>
+      <div class="step-title">Vos informations</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Prénom</label>
+          <input class="form-input" type="text" id="fName" value="Alexandre"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nom</label>
+          <input class="form-input" type="text" id="fLast" value="Martin"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" id="fEmail" value="alexandre.martin@gtb.fr"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Téléphone</label>
+        <input class="form-input" type="tel" id="fPhone" placeholder="06 12 34 56 78"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date de début souhaitée</label>
+        <input class="form-input" type="date" id="fStart"/>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 3 : récap -->
+    <div class="step" data-step="3">
+      <div class="step-label">Étape 3 / 3</div>
+      <div class="step-title">Récapitulatif</div>
+
+      <div class="recap">
+        <div class="recap-row"><span class="recap-label">Produit</span><span class="recap-val" id="recapProduct">—</span></div>
+        <div class="recap-row"><span class="recap-label">Niveau</span><span class="recap-val" id="recapCoverage">—</span></div>
+        <div class="recap-row"><span class="recap-label">Titulaire</span><span class="recap-val" id="recapName">—</span></div>
+        <div class="recap-row"><span class="recap-label">Début</span><span class="recap-val" id="recapStart">—</span></div>
+        <div class="recap-row recap-total"><span class="recap-label">Cotisation estimée</span><span class="recap-val" id="recapPrice">—</span></div>
+      </div>
+      <p style="font-size:.78rem;color:var(--gray600);line-height:1.55;">Un conseiller GTB validera votre dossier sous 48h et vous enverra votre contrat finalisé par email.</p>
+    </div>
+
+    <!-- ÉTAPE FINALE : confirmation -->
+    <div class="step" data-step="4">
+      <div class="confirm">
+        <div class="confirm-ico">✓</div>
+        <div class="confirm-title">Demande envoyée avec succès !</div>
+        <div class="confirm-text">Votre conseiller GTB vous contactera dans les 48h pour finaliser votre contrat. Vous recevrez également un email de confirmation.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="modal-foot" id="modalFoot">
+    <button class="btn btn-outline" id="btnPrev" style="display:none">← Précédent</button>
+    <button class="btn btn-dark" id="btnNext">Continuer →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Sidebar mobile */
+  const sidebar=document.getElementById('sidebar'), sToggle=document.getElementById('sidebarToggle'), overlay=document.getElementById('sidebarOverlay');
+  const open=()=>{sidebar.classList.add('open');overlay.classList.add('show');};
+  const close=()=>{sidebar.classList.remove('open');overlay.classList.remove('show');};
+  sToggle?.addEventListener('click',()=>sidebar.classList.contains('open')?close():open());
+  overlay?.addEventListener('click',close);
+  sidebar?.querySelectorAll('.sidebar-link').forEach(l=>l.addEventListener('click',()=>{if(matchMedia('(max-width:768px)').matches)close();}));
+  addEventListener('resize',()=>{if(innerWidth>768)close();});
+
+  /* Toast */
+  function showToast(message,type='success',icon='✅'){
+    const c=document.getElementById('toastContainer'); if(!c)return;
+    const t=document.createElement('div'); t.className='toast '+type;
+    const s=document.createElement('span'); s.className='toast-icon'; s.textContent=icon;
+    t.appendChild(s); t.appendChild(document.createTextNode(message)); c.appendChild(t);
+    requestAnimationFrame(()=>setTimeout(()=>t.classList.add('show'),50));
+    setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400);},3500);
+  }
+
+  /* Filtres catalogue */
+  const cards=Array.from(document.querySelectorAll('.prod-card'));
+  document.querySelectorAll('.filter-chip').forEach(chip=>chip.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    const f=chip.dataset.filter;
+    cards.forEach(c=>c.classList.toggle('hidden',!(f==='all'||c.dataset.type===f)));
+  }));
+
+  /* ═══ MODAL DE SOUSCRIPTION ═══ */
+  const modal=document.getElementById('modal'), mOverlay=document.getElementById('modalOverlay');
+  const steps=document.querySelectorAll('.step'), pills=document.querySelectorAll('.step-pill');
+  const btnPrev=document.getElementById('btnPrev'), btnNext=document.getElementById('btnNext');
+  let currentStep=1, selectedProduct=null, selectedCoverage={key:'essential',label:'Essentielle',mult:1};
+
+  function openModal(card){
+    selectedProduct={
+      name:card.dataset.name, ico:card.dataset.ico,
+      iconCls:card.dataset.iconcls, base:parseFloat(card.dataset.base)
+    };
+    document.getElementById('modalTitle').textContent=selectedProduct.name;
+    const ico=document.getElementById('modalIco');
+    ico.textContent=selectedProduct.ico;
+    /* Couleur de fond selon le type */
+    const bgMap={auto:'rgba(26,115,232,.1)',home:'rgba(0,198,122,.1)',health:'rgba(229,55,58,.08)',life:'rgba(212,175,55,.12)',travel:'rgba(124,58,237,.1)',pet:'rgba(255,138,101,.12)'};
+    ico.style.background=bgMap[selectedProduct.iconCls]||'var(--bnp-light)';
+    goStep(1);
+    modal.classList.add('open'); mOverlay.classList.add('open');
+  }
+  function closeModal(){
+    modal.classList.remove('open'); mOverlay.classList.remove('open');
+    setTimeout(()=>goStep(1),300);
+  }
+  function goStep(n){
+    currentStep=n;
+    steps.forEach(s=>s.classList.toggle('active',parseInt(s.dataset.step)===n));
+    pills.forEach(p=>{
+      const i=parseInt(p.dataset.pill);
+      p.classList.toggle('active',i===n);
+      p.classList.toggle('done',i<n);
+    });
+    document.getElementById('modalSub').textContent=
+      n===1?'Étape 1 sur 3 · Vos besoins':
+      n===2?'Étape 2 sur 3 · Vos informations':
+      n===3?'Étape 3 sur 3 · Récapitulatif':'Demande validée';
+    btnPrev.style.display=(n>1&&n<4)?'inline-flex':'none';
+    btnNext.textContent=n===3?'✓ Confirmer la demande':n===4?'Fermer':'Continuer →';
+    btnNext.className='btn '+(n===3||n===4?'btn-primary':'btn-dark');
+    if(n===3) fillRecap();
+  }
+  function fillRecap(){
+    document.getElementById('recapProduct').textContent=selectedProduct.name;
+    document.getElementById('recapCoverage').textContent=selectedCoverage.label;
+    document.getElementById('recapName').textContent=document.getElementById('fName').value+' '+document.getElementById('fLast').value;
+    const startVal=document.getElementById('fStart').value;
+    document.getElementById('recapStart').textContent=startVal?new Date(startVal).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'Dès validation';
+    const total=Math.round(selectedProduct.base*selectedCoverage.mult);
+    document.getElementById('recapPrice').textContent=total+' € / mois';
+  }
+
+  /* Sélection du niveau de couverture */
+  document.querySelectorAll('.opt-card').forEach(opt=>opt.addEventListener('click',()=>{
+    document.querySelectorAll('.opt-card').forEach(o=>o.classList.remove('selected'));
+    opt.classList.add('selected');
+    selectedCoverage={key:opt.dataset.coverage,label:opt.dataset.label,mult:parseFloat(opt.dataset.mult)};
+  }));
+
+  /* Boutons souscrire */
+  document.querySelectorAll('[data-subscribe]').forEach(b=>b.addEventListener('click',e=>{
+    openModal(e.currentTarget.closest('.prod-card'));
+  }));
+
+  /* Navigation modal */
+  btnNext.addEventListener('click',()=>{
+    if(currentStep===4){ closeModal(); return; }
+    if(currentStep===2){
+      const email=document.getElementById('fEmail').value.trim();
+      const phone=document.getElementById('fPhone').value.trim();
+      if(!email||!phone){ showToast('Email et téléphone obligatoires','error','⚠'); return; }
+    }
+    if(currentStep===3){
+      goStep(4);
+      showToast('Votre demande a été envoyée à votre conseiller','success','✓');
+      return;
+    }
+    goStep(currentStep+1);
+  });
+  btnPrev.addEventListener('click',()=>{ if(currentStep>1) goStep(currentStep-1); });
+
+  document.getElementById('modalClose').addEventListener('click',closeModal);
+  mOverlay.addEventListener('click',closeModal);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){ close(); if(modal.classList.contains('open')) closeModal(); }
+  });
+
+  /* Pré-remplir la date du jour */
+  document.getElementById('fStart').valueAsDate=new Date();
+
+  window.GTB={showToast};
+})();
+</script>
+</body>
+</html>
