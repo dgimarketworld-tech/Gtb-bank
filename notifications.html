@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GTB — Notifications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+
+/* ═══════════════════════════════════════════════
+   GTB — DESIGN SYSTEM (identique au dashboard)
+═══════════════════════════════════════════════ */
+:root {
+  --bnp-green:   #0D1B2A;
+  --bnp-dark:    #091520;
+  --bnp-deeper:  #050B14;
+  --bnp-light:   #F2F4F7;
+  --bnp-emerald: #D4AF37;
+  --bnp-mint:    #EAD9B5;
+
+  --white:   #FFFFFF;
+  --off:     #F2F4F7;
+  --gray50:  #F8F9FA;
+  --gray100: #E9ECEF;
+  --gray200: #DEE2E6;
+  --gray300: #CED4DA;
+  --gray400: #ADB5BD;
+  --gray600: #6C757D;
+  --gray800: #343A40;
+  --black:   #0D1B2A;
+
+  --gold:  #D4AF37;
+  --red:   #E5373A;
+  --green: #00C67A;
+  --blue:  #1A73E8;
+  --purple:#7C3AED;
+
+  --glass:  rgba(255,255,255,0.07);
+  --glass2: rgba(255,255,255,0.13);
+
+  --sh-sm: 0 2px 8px rgba(13,27,42,.06);
+  --sh-md: 0 8px 32px rgba(13,27,42,.10);
+  --sh-lg: 0 24px 64px rgba(13,27,42,.14);
+  --sh-xl: 0 40px 100px rgba(13,27,42,.18);
+
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-xl: 32px;
+  --r-full: 9999px;
+
+  --ease:   cubic-bezier(.25,.46,.45,.94);
+  --bounce: cubic-bezier(.34,1.56,.64,1);
+
+  --sidebar-w: 260px;
+  --topbar-h: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #F0F2F5;
+  color: var(--gray800);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gray200); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--bnp-mint); }
+
+/* ═══ LAYOUT ═══ */
+.dash-layout { min-height: 100vh; position: relative; }
+
+.sidebar-overlay {
+  position: fixed; inset: 0;
+  background: rgba(5,11,20,.5);
+  backdrop-filter: blur(2px);
+  opacity: 0; visibility: hidden;
+  transition: opacity .3s var(--ease), visibility .3s var(--ease);
+  z-index: 150;
+}
+.sidebar-overlay.show { opacity: 1; visibility: visible; }
+
+/* ═══ SIDEBAR ═══ */
+.sidebar {
+  background: var(--bnp-deeper);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  display: flex; flex-direction: column;
+  z-index: 200;
+  overflow: hidden;
+  transition: transform .35s var(--ease), width .35s var(--ease);
+}
+.sidebar::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 300px 300px at 50% -50px, rgba(212,175,55,.12), transparent),
+    radial-gradient(ellipse 200px 200px at 100% 70%, rgba(0,198,122,.07), transparent);
+  pointer-events: none;
+}
+.sidebar-logo {
+  display: flex; align-items: center; gap: .65rem;
+  padding: 1.4rem 1.5rem;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  position: relative; z-index: 1;
+}
+.sidebar-logo-mark {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--bnp-emerald), #B8960C);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora',sans-serif; font-weight: 800; font-size: .78rem;
+  color: white; letter-spacing: -.02em; flex-shrink: 0;
+}
+.sidebar-logo-text { display: flex; flex-direction: column; line-height: 1; }
+.sidebar-logo-text span:first-child {
+  font-family: 'Sora',sans-serif; font-weight: 700; font-size: .88rem; color: white;
+}
+.sidebar-logo-text span:last-child {
+  font-size: .6rem; color: rgba(255,255,255,.35); letter-spacing: .06em; text-transform: uppercase; margin-top: 2px;
+}
+.sidebar-user {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  display: flex; align-items: center; gap: .75rem;
+  position: relative; z-index: 1;
+}
+.sidebar-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--bnp-green), var(--bnp-emerald));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora',sans-serif; font-weight: 700; font-size: .78rem; color: white;
+  flex-shrink: 0; border: 2px solid rgba(212,175,55,.3);
+}
+.sidebar-user-info { flex: 1; overflow: hidden; }
+.sidebar-user-name { font-size: .83rem; font-weight: 600; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-user-plan { font-size: .62rem; color: var(--bnp-emerald); letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; position: relative; z-index: 1; -webkit-overflow-scrolling: touch; }
+.sidebar-section-label {
+  font-size: .58rem; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: rgba(255,255,255,.2);
+  padding: .6rem 1.5rem .3rem;
+}
+.sidebar-link {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .65rem 1.5rem; margin: .1rem .75rem;
+  border-radius: var(--r-md);
+  text-decoration: none; color: rgba(255,255,255,.45);
+  font-size: .83rem; font-weight: 500;
+  transition: all .22s var(--ease); position: relative;
+}
+.sidebar-link:hover { color: white; background: rgba(255,255,255,.07); }
+.sidebar-link.active { color: white; background: rgba(212,175,55,.15); border: 1px solid rgba(212,175,55,.2); }
+.sidebar-link.active::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 60%; background: var(--bnp-emerald); border-radius: 0 3px 3px 0;
+}
+.sidebar-icon {
+  width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0; opacity: .7; transition: opacity .2s;
+}
+.sidebar-link:hover .sidebar-icon,
+.sidebar-link.active .sidebar-icon { opacity: 1; }
+.sidebar-badge {
+  margin-left: auto; background: var(--bnp-emerald);
+  color: var(--bnp-dark); font-size: .58rem; font-weight: 700;
+  padding: .2rem .5rem; border-radius: var(--r-full);
+}
+.sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,.05); position: relative; z-index: 1; }
+.sidebar-footer-link {
+  display: flex; align-items: center; gap: .65rem;
+  font-size: .8rem; color: rgba(255,255,255,.35);
+  text-decoration: none; padding: .5rem 0; transition: color .2s;
+}
+.sidebar-footer-link:hover { color: rgba(255,255,255,.7); }
+
+/* ═══ TOPBAR ═══ */
+.topbar {
+  position: fixed; top: 0; left: var(--sidebar-w); right: 0;
+  height: var(--topbar-h);
+  background: rgba(240,242,245,.92);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0,0,0,.06);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem; z-index: 100; gap: 1rem;
+  transition: left .35s var(--ease);
+}
+.topbar-left { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.topbar-page-title { font-family: 'Sora',sans-serif; font-weight: 700; font-size: 1rem; color: var(--bnp-dark); white-space: nowrap; }
+.topbar-breadcrumb { font-size: .75rem; color: var(--gray400); white-space: nowrap; }
+.topbar-search {
+  display: flex; align-items: center; gap: .6rem;
+  background: white; border: 1.5px solid var(--gray100);
+  border-radius: var(--r-full); padding: .45rem 1rem;
+  transition: all .2s; flex: 1; max-width: 420px;
+}
+.topbar-search:focus-within { border-color: var(--bnp-emerald); box-shadow: 0 0 0 3px rgba(212,175,55,.1); }
+.topbar-search input {
+  border: none; outline: none; background: none;
+  font-family: 'DM Sans',sans-serif; font-size: .83rem; color: var(--gray800); width: 100%;
+}
+.topbar-search input::placeholder { color: var(--gray400); }
+.topbar-right { display: flex; align-items: center; gap: .75rem; flex-shrink: 0; }
+.topbar-btn {
+  width: 38px; height: 38px; border-radius: var(--r-md);
+  background: white; border: 1.5px solid var(--gray100);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; font-size: 1rem;
+  transition: all .2s; text-decoration: none; color: var(--gray600); flex-shrink: 0;
+}
+.topbar-btn:hover { border-color: var(--bnp-emerald); color: var(--bnp-emerald); }
+.topbar-notif-dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--red); border: 2px solid var(--off);
+}
+.topbar-user {
+  display: flex; align-items: center; gap: .6rem;
+  background: white; border: 1.5px solid var(--gray100);
+  border-radius: var(--r-full); padding: .35rem .9rem .35rem .35rem;
+  cursor: pointer; transition: all .2s;
+}
+.topbar-user:hover { border-color: var(--bnp-emerald); }
+.topbar-user-av {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--bnp-green), var(--bnp-emerald));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora',sans-serif; font-weight: 700; font-size: .65rem; color: white; flex-shrink: 0;
+}
+.topbar-user-name { font-size: .78rem; font-weight: 600; color: var(--gray800); }
+
+/* ═══ MAIN ═══ */
+.dash-main {
+  margin-left: var(--sidebar-w);
+  margin-top: var(--topbar-h);
+  padding: 2rem;
+  min-height: calc(100vh - var(--topbar-h));
+  transition: margin-left .35s var(--ease);
+}
+
+/* ═══ PAGE HEADER ═══ */
+.page-header { margin-bottom: 1.75rem; }
+.page-header-top {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap;
+}
+.page-title {
+  font-family: 'DM Serif Display',serif;
+  font-size: clamp(1.6rem,3vw,2.2rem);
+  color: var(--bnp-dark); line-height: 1.1; letter-spacing: -.02em;
+}
+.page-title em { font-style: italic; color: var(--bnp-emerald); }
+.page-sub { font-size: .88rem; color: var(--gray600); margin-top: .3rem; line-height: 1.5; }
+.page-actions { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; }
+
+/* ═══ CARD ═══ */
+.card {
+  background: white; border: 1px solid var(--gray100);
+  border-radius: var(--r-lg); box-shadow: var(--sh-sm);
+  transition: box-shadow .3s var(--ease), transform .3s var(--ease);
+}
+.card-pad { padding: 1.5rem; }
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.25rem; gap: 1rem;
+}
+.card-title { font-family: 'Sora',sans-serif; font-weight: 700; font-size: .9rem; color: var(--bnp-dark); }
+.card-sub { font-size: .75rem; color: var(--gray400); margin-top: .15rem; }
+
+/* ═══ BUTTONS ═══ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  font-family: 'DM Sans',sans-serif; font-weight: 600; font-size: .82rem;
+  border: none; cursor: pointer; text-decoration: none;
+  border-radius: var(--r-full); padding: .65rem 1.5rem;
+  transition: all .25s var(--ease); white-space: nowrap;
+}
+.btn-primary { background: linear-gradient(135deg, var(--bnp-emerald), #B8960C); color: white; box-shadow: 0 4px 14px rgba(212,175,55,.3); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(212,175,55,.4); }
+.btn-dark { background: var(--bnp-dark); color: white; }
+.btn-dark:hover { background: var(--bnp-deeper); transform: translateY(-1px); }
+.btn-outline { background: transparent; color: var(--bnp-dark); border: 1.5px solid var(--gray200); }
+.btn-outline:hover { border-color: var(--bnp-emerald); color: var(--bnp-emerald); }
+.btn-ghost { background: transparent; color: var(--gray600); }
+.btn-ghost:hover { color: var(--bnp-dark); background: var(--bnp-light); }
+.btn-danger { background: rgba(229,55,58,.1); color: var(--red); }
+.btn-danger:hover { background: var(--red); color: white; }
+.btn-sm { padding: .4rem 1rem; font-size: .75rem; }
+
+/* ═══ BADGE ═══ */
+.badge {
+  display: inline-flex; align-items: center; gap: .3rem;
+  font-size: .68rem; font-weight: 600; letter-spacing: .04em;
+  padding: .22rem .7rem; border-radius: var(--r-full);
+}
+.badge-gold   { background: rgba(212,175,55,.12); color: var(--gold); }
+.badge-green  { background: rgba(0,198,122,.12); color: var(--green); }
+.badge-red    { background: rgba(229,55,58,.12); color: var(--red); }
+.badge-blue   { background: rgba(26,115,232,.12); color: var(--blue); }
+.badge-gray   { background: var(--gray100); color: var(--gray600); }
+.badge-purple { background: rgba(124,58,237,.12); color: var(--purple); }
+
+/* ═══ TOGGLE ═══ */
+.toggle-wrap { display: flex; align-items: center; gap: .75rem; cursor: pointer; }
+.toggle { width: 42px; height: 24px; border-radius: 99px; background: var(--gray200); position: relative; transition: background .25s; flex-shrink: 0; }
+.toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: white; box-shadow: 0 1px 4px rgba(0,0,0,.2); transition: transform .25s var(--bounce); }
+.toggle.on { background: var(--bnp-emerald); }
+.toggle.on::after { transform: translateX(18px); }
+
+/* ═══ TOAST ═══ */
+.toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 2000; display: flex; flex-direction: column; gap: .6rem; }
+.toast {
+  background: white; border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg); padding: .9rem 1.2rem;
+  display: flex; align-items: center; gap: .75rem;
+  font-size: .83rem; font-weight: 500; color: var(--gray800);
+  border-left: 3px solid var(--bnp-emerald);
+  transform: translateX(120%); opacity: 0;
+  transition: all .4s var(--bounce); min-width: 260px; max-width: 340px;
+}
+.toast.show { transform: translateX(0); opacity: 1; }
+.toast.success { border-left-color: var(--green); }
+.toast.error { border-left-color: var(--red); }
+.toast.info { border-left-color: var(--blue); }
+.toast-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+/* ═══ SIDEBAR TOGGLE MOBILE ═══ */
+.sidebar-toggle {
+  display: none; cursor: pointer;
+  width: 38px; height: 38px; border-radius: var(--r-md);
+  background: white; border: 1.5px solid var(--gray100);
+  align-items: center; justify-content: center; font-size: 1.1rem;
+  color: var(--gray600); transition: all .2s; flex-shrink: 0;
+}
+.sidebar-toggle:hover { border-color: var(--bnp-emerald); color: var(--bnp-emerald); }
+
+/* ═══ ANIMATIONS ═══ */
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideOut { to { opacity: 0; transform: translateX(40px); height: 0; padding-top: 0; padding-bottom: 0; margin: 0; } }
+.anim-up { animation: fadeInUp .5s var(--ease) both; }
+.anim-in { animation: fadeIn .4s var(--ease) both; }
+.d1 { animation-delay: .05s; } .d2 { animation-delay: .10s; }
+.d3 { animation-delay: .15s; } .d4 { animation-delay: .20s; }
+
+/* ═══════════════════════════════════════════════
+   NOTIFICATIONS — spécifique
+═══════════════════════════════════════════════ */
+.notif-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Barre de filtres */
+.filter-bar {
+  display: flex; align-items: center; gap: .5rem;
+  flex-wrap: wrap; margin-bottom: 1.25rem;
+}
+.filter-chip {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .5rem 1rem; border-radius: var(--r-full);
+  font-size: .8rem; font-weight: 600; cursor: pointer;
+  background: white; border: 1.5px solid var(--gray100);
+  color: var(--gray600); transition: all .2s var(--ease);
+}
+.filter-chip:hover { border-color: var(--bnp-emerald); color: var(--bnp-dark); }
+.filter-chip.active { background: var(--bnp-dark); border-color: var(--bnp-dark); color: white; }
+.filter-chip .chip-count {
+  font-size: .68rem; font-weight: 700;
+  background: var(--gray100); color: var(--gray600);
+  padding: .1rem .45rem; border-radius: var(--r-full);
+  transition: all .2s;
+}
+.filter-chip.active .chip-count { background: rgba(255,255,255,.18); color: white; }
+.filter-spacer { flex: 1; }
+
+/* Groupe par date */
+.notif-group { margin-bottom: 1.5rem; }
+.notif-group-label {
+  font-size: .65rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--gray400);
+  margin-bottom: .65rem; padding-left: .25rem;
+}
+
+/* Carte notification */
+.notif-card {
+  display: flex; align-items: flex-start; gap: 1rem;
+  background: white; border: 1px solid var(--gray100);
+  border-radius: var(--r-lg); padding: 1.1rem 1.25rem;
+  margin-bottom: .75rem; position: relative; overflow: hidden;
+  box-shadow: var(--sh-sm);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), opacity .3s, border-color .25s;
+}
+.notif-card:hover { transform: translateY(-2px); box-shadow: var(--sh-md); }
+.notif-card.unread { border-left: 3px solid var(--bnp-emerald); }
+.notif-card.unread::before {
+  content: ''; position: absolute; top: 1.25rem; right: 1.25rem;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--bnp-emerald);
+}
+.notif-card.removing { animation: slideOut .35s var(--ease) forwards; }
+.notif-card.hidden { display: none; }
+
+.notif-ico {
+  width: 44px; height: 44px; border-radius: var(--r-md); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+}
+.notif-ico.alert   { background: rgba(229,55,58,.1); }
+.notif-ico.payment { background: rgba(26,115,232,.1); }
+.notif-ico.savings { background: rgba(0,198,122,.1); }
+.notif-ico.system  { background: rgba(212,175,55,.12); }
+
+.notif-body { flex: 1; min-width: 0; }
+.notif-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .25rem; }
+.notif-title-txt { font-family: 'Sora',sans-serif; font-weight: 600; font-size: .88rem; color: var(--bnp-dark); }
+.notif-desc { font-size: .82rem; color: var(--gray600); line-height: 1.55; }
+.notif-meta { display: flex; align-items: center; gap: .6rem; margin-top: .55rem; }
+.notif-time { font-size: .7rem; color: var(--gray400); }
+
+.notif-actions { display: flex; align-items: center; gap: .35rem; flex-shrink: 0; }
+.notif-act-btn {
+  width: 32px; height: 32px; border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--gray50); border: 1px solid var(--gray100);
+  cursor: pointer; font-size: .9rem; color: var(--gray600);
+  transition: all .2s;
+}
+.notif-act-btn:hover { background: white; border-color: var(--bnp-emerald); color: var(--bnp-emerald); }
+.notif-act-btn.del:hover { border-color: var(--red); color: var(--red); background: rgba(229,55,58,.06); }
+
+/* Empty state */
+.notif-empty {
+  text-align: center; padding: 3.5rem 1.5rem; display: none;
+}
+.notif-empty.show { display: block; }
+.notif-empty-ico { font-size: 2.5rem; margin-bottom: .75rem; opacity: .5; }
+.notif-empty-txt { font-family: 'Sora',sans-serif; font-weight: 600; color: var(--bnp-dark); font-size: .95rem; }
+.notif-empty-sub { font-size: .82rem; color: var(--gray400); margin-top: .3rem; }
+
+/* Panneau paramètres */
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--gray50);
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-info { min-width: 0; }
+.settings-name { font-size: .83rem; font-weight: 600; color: var(--bnp-dark); }
+.settings-hint { font-size: .72rem; color: var(--gray400); margin-top: .15rem; line-height: 1.4; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 1100px) {
+  .notif-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 1024px) {
+  :root { --sidebar-w: 220px; }
+  .topbar-search { display: none; }
+}
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); width: 270px; }
+  .sidebar.open { transform: translateX(0); }
+  .topbar { left: 0; padding: 0 1rem; }
+  .dash-main { margin-left: 0; padding: 1.2rem; }
+  .sidebar-toggle { display: flex; }
+  .topbar-search { display: none; }
+  .topbar-user-name { display: none; }
+  .topbar-page-title { font-size: .92rem; }
+}
+@media (max-width: 560px) {
+  .notif-card { padding: 1rem; gap: .8rem; }
+  .notif-ico { width: 40px; height: 40px; font-size: 1.1rem; }
+  .notif-card.unread::before { display: none; }
+  .page-actions { width: 100%; }
+  .page-actions .btn { flex: 1; }
+}
+@media (max-width: 420px) {
+  .dash-main { padding: 1rem .8rem; }
+  .topbar-breadcrumb { display: none; }
+  .notif-actions { flex-direction: column; }
+  .toast-container { left: 1rem; right: 1rem; bottom: 1rem; }
+  .toast { min-width: 0; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="dash-layout">
+
+<!-- ═══ OVERLAY MOBILE ═══ -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <a href="dashboard.html" class="sidebar-logo">
+    <div class="sidebar-logo-mark">GTB</div>
+    <div class="sidebar-logo-text">
+      <span>Global Trust Bank</span>
+      <span>Espace client</span>
+    </div>
+  </a>
+
+  <div class="sidebar-user">
+    <div class="sidebar-avatar">AM</div>
+    <div class="sidebar-user-info">
+      <div class="sidebar-user-name">Alexandre Martin</div>
+      <div class="sidebar-user-plan">✦ Premium</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Principal</div>
+    <a href="dashboard.html" class="sidebar-link">
+      <span class="sidebar-icon">⌂</span> Tableau de bord
+    </a>
+    <a href="comptes.html" class="sidebar-link">
+      <span class="sidebar-icon">⊞</span> Mes Comptes
+    </a>
+    <a href="cartes.html" class="sidebar-link">
+      <span class="sidebar-icon">▣</span> Cartes
+    </a>
+    <a href="virements.html" class="sidebar-link">
+      <span class="sidebar-icon">⇄</span> Virements
+      <span class="sidebar-badge">2</span>
+    </a>
+
+    <div class="sidebar-section-label">Épargne &amp; Invest.</div>
+    <a href="../dashboard/investissement/index.html" class="sidebar-link">
+      <span class="sidebar-icon">◈</span> Investissements
+    </a>
+    <a href="../dashboard/credits/index.html" class="sidebar-link">
+      <span class="sidebar-icon">◎</span> Crédits
+    </a>
+    <a href="../dashboard/assurance/index.html" class="sidebar-link">
+      <span class="sidebar-icon">◉</span> Assurances
+    </a>
+
+    <div class="sidebar-section-label">Autres</div>
+    <a href="../dashboard/notifications.html" class="sidebar-link active">
+      <span class="sidebar-icon">🔔</span> Notifications
+      <span class="sidebar-badge" id="navBadge">5</span>
+    </a>
+    <a href="/dashboard/avantage/index.html" class="sidebar-link">
+      <span class="sidebar-icon">✦</span> Avantages
+    </a>
+    <a href="#" class="sidebar-link">
+      <span class="sidebar-icon">⚙</span> Paramètres
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="#" class="sidebar-footer-link"><span>🔒</span> Déconnexion sécurisée</a>
+    <a href="#" class="sidebar-footer-link"><span>❓</span> Aide &amp; Support</a>
+  </div>
+</aside>
+
+<!-- ═══ TOPBAR ═══ -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Ouvrir le menu">☰</button>
+    <div>
+      <div class="topbar-page-title">Notifications</div>
+      <div class="topbar-breadcrumb">Tableau de bord · Notifications</div>
+    </div>
+  </div>
+
+  <div class="topbar-search">
+    <span style="color:var(--gray400);font-size:.9rem">🔍</span>
+    <input type="text" placeholder="Rechercher dans les notifications…" id="searchInput"/>
+    <span style="font-size:.68rem;color:var(--gray300);background:var(--gray100);padding:.15rem .45rem;border-radius:4px;">⌘K</span>
+  </div>
+
+  <div class="topbar-right">
+    <button class="topbar-btn" title="Notifications" aria-label="Notifications">
+      🔔 <span class="topbar-notif-dot"></span>
+    </button>
+    <button class="topbar-btn" title="Messages" aria-label="Messages">✉</button>
+    <div class="topbar-user">
+      <div class="topbar-user-av">AM</div>
+      <span class="topbar-user-name">Alexandre</span>
+      <span style="color:var(--gray400);font-size:.7rem">▾</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<main class="dash-main">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header anim-up">
+    <div class="page-header-top">
+      <div>
+        <h1 class="page-title">Vos <em>notifications</em></h1>
+        <p class="page-sub"><span id="unreadCount">5</span> non lues · 8 au total</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-outline btn-sm" id="markAllBtn">✓ Tout marquer comme lu</button>
+        <button class="btn btn-danger btn-sm" id="clearAllBtn">🗑 Tout effacer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="notif-layout">
+
+    <!-- COLONNE PRINCIPALE -->
+    <div>
+      <!-- FILTRES -->
+      <div class="filter-bar anim-up d1">
+        <button class="filter-chip active" data-filter="all">
+          Toutes <span class="chip-count" data-count="all">8</span>
+        </button>
+        <button class="filter-chip" data-filter="unread">
+          Non lues <span class="chip-count" data-count="unread">5</span>
+        </button>
+        <button class="filter-chip" data-filter="alert">
+          Alertes <span class="chip-count" data-count="alert">2</span>
+        </button>
+        <button class="filter-chip" data-filter="payment">
+          Paiements <span class="chip-count" data-count="payment">2</span>
+        </button>
+        <button class="filter-chip" data-filter="savings">
+          Épargne <span class="chip-count" data-count="savings">2</span>
+        </button>
+      </div>
+
+      <!-- LISTE -->
+      <div id="notifList">
+
+        <!-- GROUPE : AUJOURD'HUI -->
+        <div class="notif-group" data-group>
+          <div class="notif-group-label">Aujourd'hui</div>
+
+          <div class="notif-card unread anim-up d1" data-type="alert" data-read="false">
+            <div class="notif-ico alert">⚠️</div>
+            <div class="notif-body">
+              <div class="notif-head">
+                <span class="notif-title-txt">Budget Restaurants critique</span>
+                <span class="badge badge-red">Alerte</span>
+              </div>
+              <div class="notif-desc">Votre budget Restaurants est à 94% — risque de dépassement avant la fin du mois.</div>
+              <div class="notif-meta"><span class="notif-time">Il y a 2 heures</span></div>
+            </div>
+            <div class="notif-actions">
+              <button class="notif-act-btn read" title="Marquer comme lu" data-action="read">✓</button>
+              <button class="notif-act-btn del" title="Supprimer" data-action="delete">🗑</button>
+            </div>
+          </div>
+
+          <div class="notif-card unread anim-up d2" data-type="payment" data-read="false">
+            <div class="notif-ico payment">💳</div>
+            <div class="notif-body">
+              <div class="notif-head">
+                <span class="notif-title-txt">Prélèvement EDF prévu</span>
+                <span class="badge badge-blue">Paiement</span>
+              </div>
+              <div class="notif-desc">Un prélèvement de 89,50 € est programmé pour demain sur votre compte courant.</div>
+              <div class="notif-meta"><span class="notif-time">Il y a 5 heures</span></div>
+            </div>
+            <div class="notif-actions">
+              <button class="notif-act-btn read" title="Marquer comme lu" data-action="read">✓</button>
+              <button class="notif-act-btn del" title="Supprimer" data-action="delete">🗑</button>
+            </div>
+          </div>
+
+          <div class="notif-card unread anim-up d3" data-type="payment" data-read="false">
+            <div class="notif-ico payment">💰</div>
+            <div class="notif-body">
+              <div class="notif-head">
+                <span class="notif-title-txt">Virement reçu</span>
+                <span class="badge badge-green">+1 800 €</span>
+              </div>
+              <div class="notif-desc">Vous avez reçu un virement de 1 800,00 € de la part de « Cabinet Lefèvre ».</div>
+              <div class="notif-meta"><span class="notif-time">Il y a 6 heures</span></div>
+            </div>
+            <div class="notif-actions">
+              <button class="notif-act-btn read" title="Marquer comme lu" data-action="read">✓</button>
+              <button class="notif-act-btn del" title="Supprimer" data-action="delete">🗑</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GROUPE : HIER -->
+        <div class="notif-group" data-group>
+          <div class="notif-group-label">Hier</div>
+
+          <div class="notif-card unread anim-up d1" data-type="savings" data-read="false">
+            <div class="notif-ico savings">🚗</div>
+            <div class="notif-body">
+              <div class="notif-head">
+                <span class="notif-title-txt">Objectif Voiture à 88%</span>
+                <span class="badge badge-green">Épargne</span>
+              </div>
+              <div class="notif-desc">Plus que 1 200 € pour atteindre votre objectif « Nouvelle voiture ». Continuez ainsi !</div>
+              <div class="notif-meta"><span class="notif-time">Hier, 14:30</span></div>
+            </div>
+            <div class="notif-actions">
+              <button class="notif-act-btn read" title="Marquer comme lu" data-action="read">✓</button>
+              <button class="notif-act-btn del" title="Supprimer" data-action="delete">🗑</button>
+            </div>
+          </div>
+
+          <div class="notif-card unread anim-up d2" data-type="alert" data-read="false">
+            <div class="notif-ico alert">🔐</div>
+            <div class="notif-body">
+              <div class="notif-head">
+                <span class="notif-title-txt">Nouvelle connexion détectée</span>
+                <span class="badge badge-red">Sécurité</span>
+              </div>
+              <div class="notif-desc">Connexion depuis un nouvel appareil (Chrome · Paris). Si ce n'était pas vous, sécurisez votre compte.</div>
+              <div class="notif-meta"><span class="notif-time">Hier, 09:12</span></div>
+            </div>
+            <div class="notif-actions">
+              <button class="notif-act-btn read" title="Marquer comme lu" data-action="read">✓</button>
+              <button class="notif-act-btn del" title="Supprimer" data-action="delete">🗑</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GROUPE : PLUS ANCIEN -->
+        <div class="notif-group" data-group>
+          <div class="notif-group-label">Plus ancien</div>
+
+          <div class="notif-card anim-up d1" data-type="system" data-read="true">
+            <div class="notif-ico system">📄</div>
+            <div class="notif-body">
+              <div class="notif-head">
+                <span class="notif-title-txt">Relevé de compte disponible</span>
+                <span class="badge badge-gold">Système</span>
+              </div>
+              <div class="notif-desc">Votre relevé de compte de mai 2026 est disponible au téléchargement.</div>
+              <div class="notif-meta"><span class="notif-time">15 mai 2026</span></div>
+            </div>
+            <div class="notif-actions">
+              <button class="notif-act-btn del" title="Supprimer" data-action="delete">🗑</button>
+            </div>
+          </div>
+
+          <div class="notif-card anim-up d2" data-type="savings" data-read="true">
+            <div class="notif-ico savings">📈</div>
+            <div class="notif-body">
+              <div class="notif-head">
+                <span class="notif-title-txt">Rendement épargne mis à jour</span>
+                <span class="badge badge-green">Épargne</span>
+              </div>
+              <div class="notif-desc">Le taux de votre Livret A est passé à 3,5% par an. Vos intérêts ont été recalculés.</div>
+              <div class="notif-meta"><span class="notif-time">12 mai 2026</span></div>
+            </div>
+            <div class="notif-actions">
+              <button class="notif-act-btn del" title="Supprimer" data-action="delete">🗑</button>
+            </div>
+          </div>
+
+          <div class="notif-card anim-up d3" data-type="system" data-read="true">
+            <div class="notif-ico system">🎉</div>
+            <div class="notif-body">
+              <div class="notif-head">
+                <span class="notif-title-txt">Bienvenue chez GTB Premium</span>
+                <span class="badge badge-purple">Système</span>
+              </div>
+              <div class="notif-desc">Votre passage en formule Premium est confirmé. Profitez de tous vos nouveaux avantages.</div>
+              <div class="notif-meta"><span class="notif-time">10 mai 2026</span></div>
+            </div>
+            <div class="notif-actions">
+              <button class="notif-act-btn del" title="Supprimer" data-action="delete">🗑</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="notif-empty card card-pad" id="emptyState">
+        <div class="notif-empty-ico">🎈</div>
+        <div class="notif-empty-txt">Aucune notification ici</div>
+        <div class="notif-empty-sub">Vous êtes à jour — rien à afficher pour ce filtre.</div>
+      </div>
+    </div>
+
+    <!-- PANNEAU PARAMÈTRES -->
+    <div class="card card-pad anim-up d2">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Préférences</div>
+          <div class="card-sub">Gérez vos canaux d'alerte</div>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-info">
+          <div class="settings-name">Notifications push</div>
+          <div class="settings-hint">Alertes en temps réel sur votre appareil</div>
+        </div>
+        <div class="toggle on" data-toggle role="switch" aria-checked="true" tabindex="0"></div>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-info">
+          <div class="settings-name">E-mail</div>
+          <div class="settings-hint">Résumé quotidien par courriel</div>
+        </div>
+        <div class="toggle on" data-toggle role="switch" aria-checked="true" tabindex="0"></div>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-info">
+          <div class="settings-name">SMS</div>
+          <div class="settings-hint">Uniquement pour les alertes de sécurité</div>
+        </div>
+        <div class="toggle" data-toggle role="switch" aria-checked="false" tabindex="0"></div>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-info">
+          <div class="settings-name">Alertes de budget</div>
+          <div class="settings-hint">Prévenir au-delà de 90% d'un poste</div>
+        </div>
+        <div class="toggle on" data-toggle role="switch" aria-checked="true" tabindex="0"></div>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-info">
+          <div class="settings-name">Offres &amp; nouveautés</div>
+          <div class="settings-hint">Avantages et produits GTB</div>
+        </div>
+        <div class="toggle" data-toggle role="switch" aria-checked="false" tabindex="0"></div>
+      </div>
+
+      <button class="btn btn-primary btn-sm" id="saveSettings" style="width:100%;margin-top:1.25rem">Enregistrer les préférences</button>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ═══ Sidebar mobile ═══ */
+  const sidebar = document.getElementById('sidebar');
+  const sToggle = document.getElementById('sidebarToggle');
+  const overlay = document.getElementById('sidebarOverlay');
+  const open  = () => { sidebar.classList.add('open'); overlay.classList.add('show'); };
+  const close = () => { sidebar.classList.remove('open'); overlay.classList.remove('show'); };
+  sToggle?.addEventListener('click', () => sidebar.classList.contains('open') ? close() : open());
+  overlay?.addEventListener('click', close);
+  sidebar?.querySelectorAll('.sidebar-link').forEach(l =>
+    l.addEventListener('click', () => { if (matchMedia('(max-width:768px)').matches) close(); }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  addEventListener('resize', () => { if (innerWidth > 768) close(); });
+
+  /* ═══ Toast ═══ */
+  function showToast(message, type = 'success', icon = '✅') {
+    const c = document.getElementById('toastContainer'); if (!c) return;
+    const t = document.createElement('div'); t.className = 'toast ' + type;
+    const s = document.createElement('span'); s.className = 'toast-icon'; s.textContent = icon;
+    t.appendChild(s); t.appendChild(document.createTextNode(message)); c.appendChild(t);
+    requestAnimationFrame(() => setTimeout(() => t.classList.add('show'), 50));
+    setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3500);
+  }
+
+  /* ═══ Références ═══ */
+  const list      = document.getElementById('notifList');
+  const empty     = document.getElementById('emptyState');
+  const chips     = document.querySelectorAll('.filter-chip');
+  const searchEl  = document.getElementById('searchInput');
+  let currentFilter = 'all';
+
+  const cards = () => Array.from(list.querySelectorAll('.notif-card'));
+
+  /* ═══ Recompter les compteurs (chips, header, badge sidebar) ═══ */
+  function recount() {
+    const all = cards();
+    const counts = { all: all.length, unread: 0, alert: 0, payment: 0, savings: 0, system: 0 };
+    all.forEach(c => {
+      if (c.dataset.read === 'false') counts.unread++;
+      counts[c.dataset.type] = (counts[c.dataset.type] || 0) + 1;
+    });
+    document.querySelectorAll('.chip-count').forEach(el => {
+      const k = el.dataset.count; el.textContent = counts[k] ?? 0;
+    });
+    const unreadEl = document.getElementById('unreadCount');
+    const navBadge = document.getElementById('navBadge');
+    if (unreadEl) unreadEl.textContent = counts.unread;
+    if (navBadge) {
+      navBadge.textContent = counts.unread;
+      navBadge.style.display = counts.unread ? '' : 'none';
+    }
+  }
+
+  /* ═══ Appliquer filtre + recherche + groupes vides + empty state ═══ */
+  function apply() {
+    const q = (searchEl?.value || '').trim().toLowerCase();
+    let visible = 0;
+    cards().forEach(card => {
+      const type   = card.dataset.type;
+      const unread = card.dataset.read === 'false';
+      let ok = currentFilter === 'all'
+        || (currentFilter === 'unread' && unread)
+        || currentFilter === type;
+      if (ok && q) {
+        ok = card.textContent.toLowerCase().includes(q);
+      }
+      card.classList.toggle('hidden', !ok);
+      if (ok) visible++;
+    });
+    /* masquer les groupes sans carte visible */
+    list.querySelectorAll('[data-group]').forEach(g => {
+      const any = g.querySelector('.notif-card:not(.hidden)');
+      g.style.display = any ? '' : 'none';
+    });
+    empty.classList.toggle('show', visible === 0);
+  }
+
+  /* ═══ Filtres ═══ */
+  chips.forEach(chip => chip.addEventListener('click', () => {
+    chips.forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    apply();
+  }));
+
+  /* ═══ Recherche ═══ */
+  searchEl?.addEventListener('input', apply);
+
+  /* ═══ Marquer lu / Supprimer (délégation) ═══ */
+  list.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]'); if (!btn) return;
+    const card = btn.closest('.notif-card');
+    if (btn.dataset.action === 'read') {
+      card.dataset.read = 'true';
+      card.classList.remove('unread');
+      btn.remove();
+      recount(); apply();
+      showToast('Notification marquée comme lue', 'info', '✓');
+    } else if (btn.dataset.action === 'delete') {
+      card.classList.add('removing');
+      setTimeout(() => {
+        card.remove(); recount(); apply();
+        showToast('Notification supprimée', 'error', '🗑');
+      }, 350);
+    }
+  });
+
+  /* ═══ Tout marquer comme lu ═══ */
+  document.getElementById('markAllBtn').addEventListener('click', () => {
+    let n = 0;
+    cards().forEach(c => {
+      if (c.dataset.read === 'false') {
+        c.dataset.read = 'true'; c.classList.remove('unread');
+        c.querySelector('[data-action="read"]')?.remove();
+        n++;
+      }
+    });
+    recount(); apply();
+    showToast(n ? n + ' notification(s) marquée(s) comme lue(s)' : 'Tout est déjà lu', 'success', '✓');
+  });
+
+  /* ═══ Tout effacer ═══ */
+  document.getElementById('clearAllBtn').addEventListener('click', () => {
+    const all = cards();
+    if (!all.length) { showToast('Aucune notification à effacer', 'info', 'ℹ️'); return; }
+    all.forEach((c, i) => setTimeout(() => {
+      c.classList.add('removing');
+      setTimeout(() => { c.remove(); if (i === all.length - 1) { recount(); apply(); } }, 350);
+    }, i * 60));
+    showToast('Toutes les notifications effacées', 'error', '🗑');
+  });
+
+  /* ═══ Toggles préférences ═══ */
+  document.querySelectorAll('[data-toggle]').forEach(t => {
+    const flip = () => {
+      t.classList.toggle('on');
+      t.setAttribute('aria-checked', t.classList.contains('on'));
+    };
+    t.addEventListener('click', flip);
+    t.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+    });
+  });
+  document.getElementById('saveSettings').addEventListener('click', () =>
+    showToast('Préférences enregistrées', 'success', '⚙️'));
+
+  /* ═══ Init ═══ */
+  recount(); apply();
+  window.GTB = { showToast };
+})();
+</script>
+</body>
+</html>
